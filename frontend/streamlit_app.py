@@ -1,5 +1,6 @@
 import streamlit as st
 import requests
+import pandas as pd
 
 st.set_page_config(
     page_title="AI Meeting Assistant",
@@ -8,10 +9,8 @@ st.set_page_config(
 
 st.title("🤖 AI Meeting Assistant")
 
-st.write("Upload meeting transcript and generate AI summary.")
-
 uploaded_file = st.file_uploader(
-    "Upload Transcript File",
+    "Upload Meeting Transcript",
     type=["txt"]
 )
 
@@ -19,33 +18,38 @@ if uploaded_file:
 
     content = uploaded_file.read().decode("utf-8")
 
-    st.subheader("Uploaded Transcript")
+    st.subheader("Transcript")
 
     st.text_area(
-        "Transcript Content",
+        "Meeting Content",
         content,
         height=250
     )
 
-    if st.button("Generate AI Summary"):
+    if st.button("Analyze Meeting"):
 
-        with st.spinner("Generating summary..."):
+        with st.spinner("Analyzing meeting..."):
 
-            try:
+            response = requests.post(
+                "http://127.0.0.1:8000/analyze",
+                json={
+                    "transcript": content
+                }
+            )
 
-                response = requests.post(
-                    "http://127.0.0.1:8000/summarize",
-                    json={
-                        "transcript": content
-                    }
-                )
+            data = response.json()
 
-                data = response.json()
+            st.subheader("📋 Meeting Summary")
 
-                st.subheader("📋 AI Meeting Summary")
+            st.markdown(data["summary"])
 
-                st.markdown(data["summary"])
+            st.subheader("✅ Extracted Tasks")
 
-            except Exception as e:
+            tasks_df = pd.DataFrame(
+                data["tasks"]
+            )
 
-                st.error(f"Error: {e}")
+            st.dataframe(
+                tasks_df,
+                use_container_width=True
+            )
