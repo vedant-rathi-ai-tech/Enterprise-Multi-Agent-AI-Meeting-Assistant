@@ -238,3 +238,31 @@ if input_type == "Image/Screenshot":
                 st.subheader("⏰ AI Reminders")
 
                 st.markdown(result["reminders"])
+st.divider()
+
+st.header("🔍 Search Previous Meetings")
+
+search_query = st.text_input(
+    "Search meeting memory"
+)
+
+if st.button("Search Meetings"):
+
+    with st.spinner(
+        "Searching meeting memory..."
+    ):
+
+        response = requests.get(
+            "http://127.0.0.1:8000/search-meetings",
+            params={
+                "query": search_query
+            }
+        )
+
+        data = response.json()
+
+        st.subheader("📚 Similar Meetings")
+
+        for item in data["results"]:
+
+            st.info(item)

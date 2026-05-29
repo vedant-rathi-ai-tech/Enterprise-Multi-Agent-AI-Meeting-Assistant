@@ -2,6 +2,11 @@ from services.ocr_service import (
     extract_text_from_image
 )
 
+from services.rag_service import (
+    store_meeting_context,
+    search_similar_meetings
+)
+
 from fastapi import (
     FastAPI,
     Depends,
@@ -66,6 +71,10 @@ def analyze_meeting(
 
     save_tasks(db, tasks)
 
+    store_meeting_context(
+    request.transcript
+   )
+
     email = generate_followup_email(
         summary=summary,
         tasks=tasks,
@@ -121,6 +130,10 @@ async def analyze_audio(
 
     save_tasks(db, tasks)
 
+    store_meeting_context(
+    transcript
+    )
+
     email = generate_followup_email(
         summary=summary,
         tasks=tasks,
@@ -170,6 +183,10 @@ async def analyze_image(
 
     save_tasks(db, tasks)
 
+    store_meeting_context(
+    extracted_text
+    )
+
     email = generate_followup_email(
         summary=summary,
         tasks=tasks,
@@ -186,6 +203,20 @@ async def analyze_image(
         "tasks": tasks,
         "email": email,
         "reminders": reminders
+    }
+
+@app.get("/search-meetings")
+
+def search_meetings(
+    query: str
+):
+
+    results = search_similar_meetings(
+        query
+    )
+
+    return {
+        "results": results
     }
 
 @app.get("/tasks")
