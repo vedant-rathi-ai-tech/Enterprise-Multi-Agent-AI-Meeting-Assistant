@@ -1,11 +1,9 @@
-Sprint planning meeting started at 10 AM.
-
 Rahul will complete login API by Friday.
 
 Sneha will finish frontend integration by Monday.
 
 QA testing starts Tuesday.
 
-There is a blocker regarding authentication service deployment.
+Authentication deployment is blocked.
 
-Next client demo scheduled for Thursday.
+Client demo scheduled next Thursday.

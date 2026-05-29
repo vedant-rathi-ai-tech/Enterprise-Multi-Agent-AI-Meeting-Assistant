@@ -1,9 +1,23 @@
-from fastapi import FastAPI, Depends
+from fastapi import (
+    FastAPI,
+    Depends,
+    HTTPException,
+    UploadFile,
+    File,
+    Form
+)
+
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+import shutil
+
 from agents.summarizer_agent import summarize_meeting
 from agents.task_agent import extract_tasks
+from agents.email_agent import generate_followup_email
+from agents.reminder_agent import generate_reminders
+
+from services.whisper_service import transcribe_audio
 
 from database.db import SessionLocal
 from services.task_service import save_tasks
@@ -13,6 +27,7 @@ app = FastAPI()
 
 class TranscriptRequest(BaseModel):
     transcript: str
+    tone: str = "professional"
 
 def get_db():
 
@@ -47,9 +62,77 @@ def analyze_meeting(
 
     save_tasks(db, tasks)
 
+    email = generate_followup_email(
+        summary=summary,
+        tasks=tasks,
+        tone=request.tone
+    )
+
+    reminders = generate_reminders(
+        tasks=tasks
+    )
+
     return {
         "summary": summary,
-        "tasks": tasks
+        "tasks": tasks,
+        "email": email,
+        "reminders": reminders,
+        "transcript": request.transcript
+    }
+
+@app.post("/analyze-audio")
+
+async def analyze_audio(
+    audio: UploadFile = File(...),
+    tone: str = Form("professional"),
+    db: Session = Depends(get_db)
+):
+
+    file_path = f"../uploads/{audio.filename}"
+
+    with open(file_path, "wb") as buffer:
+
+        shutil.copyfileobj(
+            audio.file,
+            buffer
+        )
+
+    try:
+        transcript = transcribe_audio(
+            file_path
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Audio transcription failed: {exc}"
+        )
+
+    summary = summarize_meeting(
+        transcript
+    )
+
+    tasks = extract_tasks(
+        transcript
+    )
+
+    save_tasks(db, tasks)
+
+    email = generate_followup_email(
+        summary=summary,
+        tasks=tasks,
+        tone=tone
+    )
+
+    reminders = generate_reminders(
+        tasks=tasks
+    )
+
+    return {
+        "transcript": transcript,
+        "summary": summary,
+        "tasks": tasks,
+        "email": email,
+        "reminders": reminders
     }
 
 @app.get("/tasks")

@@ -7,49 +7,161 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🤖 AI Meeting Assistant")
+def parse_response(response):
+    try:
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.HTTPError as exc:
+        st.error(f"API request failed: {exc} | Response: {response.text}")
+    except ValueError:
+        st.error(f"Invalid JSON response from backend. Response text:\n{response.text}")
+    except requests.exceptions.RequestException as exc:
+        st.error(f"Request failed: {exc}")
+    return None
 
-uploaded_file = st.file_uploader(
-    "Upload Meeting Transcript",
-    type=["txt"]
+st.title("🤖 Multi-Agent AI Meeting Assistant")
+
+input_type = st.radio(
+    "Choose Input Type",
+    [
+        "Text Transcript",
+        "Audio Recording"
+    ]
 )
 
-if uploaded_file:
+tone = st.selectbox(
+    "Select Email Tone",
+    [
+        "professional",
+        "friendly",
+        "concise"
+    ]
+)
 
-    content = uploaded_file.read().decode("utf-8")
+if input_type == "Text Transcript":
 
-    st.subheader("Transcript")
-
-    st.text_area(
-        "Meeting Content",
-        content,
-        height=250
+    uploaded_file = st.file_uploader(
+        "Upload Transcript",
+        type=["txt"]
     )
 
-    if st.button("Analyze Meeting"):
+    if uploaded_file:
 
-        with st.spinner("Analyzing meeting..."):
+        content = uploaded_file.read().decode("utf-8")
 
-            response = requests.post(
-                "http://127.0.0.1:8000/analyze",
-                json={
-                    "transcript": content
+        st.subheader("📄 Transcript")
+
+        st.text_area(
+            "Meeting Content",
+            content,
+            height=250
+        )
+
+        if st.button("Analyze Meeting"):
+
+            with st.spinner("AI Agents Working..."):
+
+                response = requests.post(
+                    "http://127.0.0.1:8000/analyze",
+                    json={
+                        "transcript": content,
+                        "tone": tone
+                    }
+                )
+
+                data = parse_response(response)
+                if data is None:
+                    st.stop()
+
+                st.subheader("📋 Meeting Summary")
+
+                st.markdown(data["summary"])
+
+                st.subheader("✅ Extracted Tasks")
+
+                tasks_df = pd.DataFrame(
+                    data["tasks"]
+                )
+
+                st.dataframe(
+                    tasks_df,
+                    use_container_width=True
+                )
+
+                st.subheader("📧 Follow-up Email")
+
+                st.markdown(data["email"])
+
+                st.subheader("⏰ AI Reminders")
+
+                st.markdown(data["reminders"])
+
+if input_type == "Audio Recording":
+
+    audio_file = st.file_uploader(
+        "Upload Audio File",
+        type=["mp3", "wav", "m4a"]
+    )
+
+    if audio_file:
+
+        st.audio(audio_file)
+
+        if st.button("Analyze Audio Meeting"):
+
+            with st.spinner(
+                "Transcribing and analyzing audio..."
+            ):
+
+                files = {
+                    "audio": (
+                        audio_file.name,
+                        audio_file,
+                        audio_file.type
+                    )
                 }
-            )
 
-            data = response.json()
+                data = {
+                    "tone": tone
+                }
 
-            st.subheader("📋 Meeting Summary")
+                response = requests.post(
+                    "http://127.0.0.1:8000/analyze-audio",
+                    files=files,
+                    data=data
+                )
 
-            st.markdown(data["summary"])
+                result = parse_response(response)
+                if result is None:
+                    st.stop()
 
-            st.subheader("✅ Extracted Tasks")
+                st.subheader("📝 Transcribed Transcript")
 
-            tasks_df = pd.DataFrame(
-                data["tasks"]
-            )
+                st.text_area(
+                    "Transcript",
+                    result["transcript"],
+                    height=250
+                )
 
-            st.dataframe(
-                tasks_df,
-                use_container_width=True
-            )
+                st.subheader("📋 Meeting Summary")
+
+                st.markdown(result["summary"])
+
+                st.subheader("✅ Extracted Tasks")
+
+                tasks_df = pd.DataFrame(
+                    result["tasks"]
+                )
+
+                st.dataframe(
+                    tasks_df,
+                    use_container_width=True
+                )
+
+                st.subheader("📧 Follow-up Email")
+
+                st.markdown(result["email"])
+
+                st.subheader("⏰ AI Reminders")
+
+                st.markdown(result["reminders"])
