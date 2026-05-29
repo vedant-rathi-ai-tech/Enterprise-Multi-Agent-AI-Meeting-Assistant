@@ -1,3 +1,7 @@
+from services.ocr_service import (
+    extract_text_from_image
+)
+
 from fastapi import (
     FastAPI,
     Depends,
@@ -129,6 +133,55 @@ async def analyze_audio(
 
     return {
         "transcript": transcript,
+        "summary": summary,
+        "tasks": tasks,
+        "email": email,
+        "reminders": reminders
+    }
+
+@app.post("/analyze-image")
+
+async def analyze_image(
+    image: UploadFile = File(...),
+    tone: str = Form("professional"),
+    db: Session = Depends(get_db)
+):
+
+    file_path = f"../uploads/{image.filename}"
+
+    with open(file_path, "wb") as buffer:
+
+        shutil.copyfileobj(
+            image.file,
+            buffer
+        )
+
+    extracted_text = extract_text_from_image(
+        file_path
+    )
+
+    summary = summarize_meeting(
+        extracted_text
+    )
+
+    tasks = extract_tasks(
+        extracted_text
+    )
+
+    save_tasks(db, tasks)
+
+    email = generate_followup_email(
+        summary=summary,
+        tasks=tasks,
+        tone=tone
+    )
+
+    reminders = generate_reminders(
+        tasks=tasks
+    )
+
+    return {
+        "extracted_text": extracted_text,
         "summary": summary,
         "tasks": tasks,
         "email": email,

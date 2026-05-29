@@ -25,7 +25,8 @@ input_type = st.radio(
     "Choose Input Type",
     [
         "Text Transcript",
-        "Audio Recording"
+        "Audio Recording",
+        "Image/Screenshot"
     ]
 )
 
@@ -140,6 +141,78 @@ if input_type == "Audio Recording":
                 st.text_area(
                     "Transcript",
                     result["transcript"],
+                    height=250
+                )
+
+                st.subheader("📋 Meeting Summary")
+
+                st.markdown(result["summary"])
+
+                st.subheader("✅ Extracted Tasks")
+
+                tasks_df = pd.DataFrame(
+                    result["tasks"]
+                )
+
+                st.dataframe(
+                    tasks_df,
+                    use_container_width=True
+                )
+
+                st.subheader("📧 Follow-up Email")
+
+                st.markdown(result["email"])
+
+                st.subheader("⏰ AI Reminders")
+
+                st.markdown(result["reminders"])
+
+if input_type == "Image/Screenshot":
+
+    image_file = st.file_uploader(
+        "Upload Screenshot/Image",
+        type=["png", "jpg", "jpeg"]
+    )
+
+    if image_file:
+
+        st.image(
+            image_file,
+            caption="Uploaded Screenshot",
+            use_container_width=True
+        )
+
+        if st.button("Analyze Screenshot"):
+
+            with st.spinner(
+                "Extracting text and analyzing..."
+            ):
+
+                files = {
+                    "image": (
+                        image_file.name,
+                        image_file,
+                        image_file.type
+                    )
+                }
+
+                data = {
+                    "tone": tone
+                }
+
+                response = requests.post(
+                    "http://127.0.0.1:8000/analyze-image",
+                    files=files,
+                    data=data
+                )
+
+                result = response.json()
+
+                st.subheader("📝 Extracted OCR Text")
+
+                st.text_area(
+                    "OCR Output",
+                    result["extracted_text"],
                     height=250
                 )
 
