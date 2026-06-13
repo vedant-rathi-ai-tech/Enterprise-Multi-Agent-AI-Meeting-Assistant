@@ -1,9 +1,0 @@
-Rahul will complete login API by Friday.
-
-Sneha will finish frontend integration by Monday.
-
-QA testing starts Tuesday.
-
-Authentication deployment is blocked.
-
-Client demo scheduled next Thursday.

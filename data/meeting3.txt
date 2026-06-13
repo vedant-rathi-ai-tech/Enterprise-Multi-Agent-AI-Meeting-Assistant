@@ -1,0 +1,13 @@
+The "Outage Post-Mortem" (Focus: High-Pressure Recall)
+Date: June 19, 2026
+Participants: Sarah, Rahul, Alex
+Sarah: Let’s break down what happened during the 2:00 AM downtime.
+Rahul: It was the memory leak we talked about earlier. The PR I pushed didn’t actually solve the connection pool reset.
+Alex: I thought we verified that?
+Rahul: We did, but it was in the staging environment. Production had a higher traffic spike.
+Sarah: We need a better stress test. Rahul, update the load testing script to mirror production traffic levels by June 22nd.
+Rahul: On it.
+Alex: I also think we need an automated alert if the session count spikes.
+Sarah: Alex, set up a Datadog alert for memory thresholds. Priority: High.
+Alex: Will do.
+Sarah: This can’t happen again. We need to be more proactive.

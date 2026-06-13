@@ -1,0 +1,15 @@
+The "Q3 Strategy" Meeting (Focus: Long-term Planning)
+Date: June 22, 2026
+Participants: Sarah, Alex, Marketing (Chloe)
+Sarah: We need to align on Q3 goals.
+Chloe: Marketing wants to push the new AI integration, but we need the API stable first.
+Alex: It’s stable, but the latency is 200ms. We want it under 100ms.
+Chloe: We can’t launch with 200ms.
+Sarah: Alex, investigate caching strategies for the model response. Report back by next Monday.
+Alex: Sounds good.
+Chloe: And for the launch, we need a demo video.
+Sarah: Chloe, please outline the storyboard for the demo video by July 1st.
+Chloe: Got it.
+Sarah: Anything else?
+Alex: Let’s schedule a deeper dive on the infrastructure costs next month.
+Sarah: Sarah will set up that budget review meeting for mid-July.

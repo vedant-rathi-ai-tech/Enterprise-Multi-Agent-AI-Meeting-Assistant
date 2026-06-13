@@ -1,4 +1,5 @@
 import google.generativeai as genai
+from utils.model_client import generate as model_generate
 from dotenv import load_dotenv
 import os
 
@@ -16,7 +17,7 @@ genai.configure(
 )
 
 model = genai.GenerativeModel(
-    "gemini-2.5-flash-lite"
+    "gemini-2.5-flash"
 )
 
 prompt_template = ChatPromptTemplate.from_messages([
@@ -40,8 +41,6 @@ def generate_reminders(tasks: list):
         [msg.content for msg in messages]
     )
 
-    response = model.generate_content(
-        final_prompt
-    )
+    response_text = model_generate(final_prompt)
 
-    return response.text
+    return response_text or ""

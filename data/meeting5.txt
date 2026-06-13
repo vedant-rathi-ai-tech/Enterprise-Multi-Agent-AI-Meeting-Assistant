@@ -1,0 +1,15 @@
+The "Vendor/Tooling" Pivot (Focus: Technical Trade-offs)
+Date: June 24, 2026
+Participants: Sarah, Rahul, Alex
+Sarah: We are spending too much on the current vector database.
+Rahul: I agree. The managed service is scaling poorly.
+Alex: I’ve been testing Qdrant. It’s open-source and way faster.
+Rahul: Migration will be painful.
+Sarah: How painful?
+Alex: We have to re-index all the current meeting vectors.
+Sarah: Rahul, perform a feasibility study on the migration to Qdrant. Deadline: June 30th.
+Rahul: I’ll need a prototype environment.
+Alex: I’ll set one up for you. Alex, provision a prototype server by tomorrow.
+Sarah: Good. Let's see if the latency improvements are worth the dev hours.
+Rahul: If it saves us 40% on infra, it’s a no-brainer.
+Sarah: Agreed.

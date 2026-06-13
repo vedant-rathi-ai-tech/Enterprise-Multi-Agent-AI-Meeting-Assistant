@@ -1,0 +1,14 @@
+The "Feature Creep" Discussion (Focus: Scope Management)
+Date: June 17, 2026
+Participants: Sarah, Rahul, Designer (Maya)
+Sarah: We need to finalize the dashboard view for the MVP.
+Maya: Actually, I’ve been looking at user feedback. Everyone is asking for a dark mode toggle.
+Rahul: Dark mode? That’s going to break the CSS architecture we just finished.
+Sarah: Is it a hard requirement?
+Maya: It’s a "nice to have," but users are complaining about eye strain.
+Rahul: Can we push it to v1.2?
+Sarah: Let’s create a task to research the effort required for dark mode implementation, Rahul. Due Friday.
+Rahul: Fine, but I’m prioritizing the export feature first.
+Maya: Agreed. Export is critical.
+Sarah: Maya, can you update the design mockups for the export feature by Monday?
+Maya: Absolutely.

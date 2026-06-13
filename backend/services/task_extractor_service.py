@@ -2,6 +2,7 @@ import google.generativeai as genai
 from dotenv import load_dotenv
 import os
 import json
+from utils.model_client import generate as model_generate
 
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -12,7 +13,7 @@ genai.configure(
 )
 
 model = genai.GenerativeModel(
-    "gemini-2.5-flash-lite"
+    "gemini-2.5-flash"
 )
 
 prompt_template = ChatPromptTemplate.from_messages([
@@ -56,11 +57,12 @@ def extract_tasks(script: str):
         [msg.content for msg in messages]
     )
 
-    response = model.generate_content(
-        final_prompt
-    )
+    response_text = model_generate(final_prompt)
 
-    response_text = response.text.strip()
+    if not response_text:
+        return []
+
+    response_text = response_text.strip()
 
     response_text = response_text.replace(
         "```json",

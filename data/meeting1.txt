@@ -1,0 +1,15 @@
+The "Security Audit" Sync (Focus: Compliance & Documentation)
+Date: June 15, 2026
+Participants: Sarah, Alex, Security Lead (Mark)
+Sarah: Thanks for joining, Mark. We have the compliance audit coming up on the 25th. Are we ready?
+Mark: Mostly. I’m looking at the auth logs. They’re inconsistent.
+Alex: We migrated to that new OAuth service last month.
+Mark: Yeah, but the logs for the service-to-service calls aren't hitting the central sink.
+Sarah: Alex, can you fix the logging sink configuration by the 18th?
+Alex: I can, but I need credentials for the new cluster.
+Mark: I’ll email them to you right after this call.
+Sarah: Good. Also, we need to document the data retention policy. Mark, can you draft that document? Let’s aim for the 20th.
+Mark: Done.
+Sarah: Great. Anything else?
+Alex: Just ensure the dev team isn't using hardcoded secrets in the new container setup.
+Mark: I’ll run a scan tomorrow.
